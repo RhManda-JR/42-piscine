@@ -1,0 +1,6 @@
+# Les cartes doivent rester octet pour octet identiques (pas de conversion 
+ -> 
+)
+maps/** -text
+*.sh text eol=lf
+*.pl text eol=lf

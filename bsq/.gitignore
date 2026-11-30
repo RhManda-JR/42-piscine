@@ -1,0 +1,3 @@
+# Fichiers generes par la compilation : on ne les pousse jamais
+*.o
+bsq
