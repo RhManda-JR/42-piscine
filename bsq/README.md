@@ -11,9 +11,11 @@ Ce dossier contient tout ce qu'il faut pour **faire BSQ toi-même** :
 | `tools/run_tests.sh` | Lance ton `./bsq` sur toutes les cartes et compare |
 | `tools/gen_map.pl` | Le générateur de cartes du sujet (pour les grosses cartes) |
 | `.gitignore` | Empêche de pousser les `.o` et le binaire `bsq` |
+| `Makefile`, `includes/`, `srcs/` | **La solution complète de référence** (voir [Le code de référence](#le-code-de-référence)) |
 
-Le code C n'est **pas** fourni : c'est à toi de l'écrire. Le guide te dit quoi
-écrire, dans quel ordre, et comment vérifier chaque étape avant de passer à la suivante.
+Le guide te dit quoi écrire, dans quel ordre, et comment vérifier chaque étape avant de passer
+à la suivante. Le code complet est fourni pour que tu puisses **comparer** ton travail : essaie
+d'abord chaque étape toi-même, puis regarde le fichier correspondant.
 
 ---
 
@@ -36,6 +38,7 @@ Le code C n'est **pas** fourni : c'est à toi de l'écrire. Le guide te dit quoi
 14. [Vérifier la Norme](#étape-14--vérifier-la-norme)
 15. [Pousser sur Git](#étape-15--pousser-sur-git)
 16. [Préparer l'évaluation](#étape-16--préparer-lévaluation)
+17. [Le code de référence](#le-code-de-référence)
 
 ---
 
@@ -729,5 +732,50 @@ Si vous êtes en groupe : **chacun** doit comprendre **tout** le code, pas seule
 - [ ] `norminette` : OK partout
 - [ ] Seules les fonctions autorisées sont utilisées
 - [ ] Le dépôt ne contient ni `.o` ni binaire
+
+---
+
+## Le code de référence
+
+La solution complète est dans ce dossier. Elle suit exactement le découpage de l'étape 2 et
+passe les 31 tests de `tools/run_tests.sh` (une carte 10 000 × 10 000 se résout en ~2 secondes).
+
+```bash
+make && bash tools/run_tests.sh
+```
+
+| Fichier | Étape | Fonctions |
+|---|---|---|
+| [`Makefile`](Makefile) | 3 | `all`, `clean`, `fclean`, `re` — ne relink pas |
+| [`includes/bsq.h`](includes/bsq.h) | 4 | structures `t_map`, `t_square` + tous les prototypes |
+| [`srcs/utils.c`](srcs/utils.c) | 5 | `ft_strlen`, `ft_putstr`, `ft_puterr`, `ft_write_all` |
+| [`srcs/read_file.c`](srcs/read_file.c) | 6 | `grow` (le « realloc » maison, qui double), `read_all` |
+| [`srcs/parse_header.c`](srcs/parse_header.c) | 7 | `is_printable`, `check_chars`, `parse_number`, `parse_header` |
+| [`srcs/parse_map.c`](srcs/parse_map.c) | 8 | `line_len`, `parse_map` |
+| [`srcs/solve.c`](srcs/solve.c) | 9 | `min3`, `fill_row`, `solve`, `fill_square` |
+| [`srcs/print.c`](srcs/print.c) | 10 | `print_map` |
+| [`srcs/main.c`](srcs/main.c) | 11 | `process`, `main` |
+
+**Choix faits dans ce code (à savoir expliquer en soutenance) :**
+
+- **`read_all` renvoie aussi la taille lue** (`long *size`). `parse_map` vérifie à la fin que
+  `pos == size` : s'il reste quoi que ce soit après la dernière ligne (ligne en trop, octet nul…),
+  c'est `map error`.
+- **`parse_header` renvoie la position du début de la carte** (longueur de l'en-tête + 1), ou 0 si
+  l'en-tête est invalide. `parse_number` calcule le nombre dans un `long` pour détecter le
+  dépassement d'`int`, et renvoie 0 si un caractère n'est pas un chiffre (0 = invalide de toute façon).
+- **Garde-fou avant le `malloc` de `grid`** : `map->rows > size - pos` → invalide. Chaque ligne fait
+  au moins 2 octets, donc une carte qui annonce plus de lignes que d'octets restants est forcément
+  fausse ; ça évite un `malloc` géant sur un en-tête comme `2000000000.ox`.
+- **Les `'\n'` sont gardés dans le contenu** : `grid[i]` pointe dans le buffer lu (aucune copie), et
+  comme les lignes se suivent en mémoire, `print_map` écrit toute la carte en **un seul `write`**
+  (`rows × (cols + 1)` octets). `ft_write_all` boucle au cas où `write` n'écrirait qu'une partie.
+- **Deux lignes d'entiers seulement** (`dp[0]` = ligne précédente, `dp[1]` = ligne courante), échangées
+  à chaque ligne. `fill_row` reçoit le tableau `dp` pour respecter la limite de 4 paramètres.
+- **Tout est libéré dans `process`** : `map.grid` est mis à `NULL` au départ, donc `free(map.grid)` est
+  sans danger même si l'en-tête était invalide (`free(NULL)` ne fait rien).
+
+⚠️ Le header 42 des fichiers utilise `login` : remplace-le par ton login (extension « 42 Header »
+dans VS Code, ou `:Stdheader` dans vim à l'école) avant de rendre le projet.
 
 Bon courage !
