@@ -64,8 +64,38 @@ t c08/ex03 "" main_c08_ex03.c
 t c08/ex04 ft_strs_to_tab.c main_c08_ex04.c
 t c08/ex05 "ft_show_tab.c ../ex04/ft_strs_to_tab.c" main_c08_ex05.c
 
+# c09/ex00 : on lance libft_creator.sh dans un dossier temporaire, puis on lie le main avec libft.a
+if [[ -z "$FILTER" || "c09/ex00" == *"$FILTER"* ]]; then
+	echo "===== c09/ex00 (libft_creator.sh) ====="
+	tmp=$(mktemp -d)
+	cp c09/ex00/*.c c09/ex00/libft_creator.sh "$tmp"
+	(cd "$tmp" && sh libft_creator.sh) && echo "fichiers apres le script : $(cd "$tmp" && ls *.a *.o 2>/dev/null | tr '\n' ' ')"
+	gcc $FLAGS -I c08/ex00 tests/main_c09_ex00.c -L "$tmp" -lft -o tests/c09_ex00.out && ./tests/c09_ex00.out
+	rm -rf "$tmp"
+	echo
+fi
+
+# c09/ex01 : on recree srcs/ et includes/ comme a l'evaluation, puis on teste le Makefile
+if [[ -z "$FILTER" || "c09/ex01" == *"$FILTER"* ]]; then
+	echo "===== c09/ex01 (Makefile de libft.a) ====="
+	tmp=$(mktemp -d)
+	mkdir "$tmp/srcs" "$tmp/includes"
+	cp c09/ex01/Makefile "$tmp"
+	cp c09/ex00/*.c "$tmp/srcs"
+	cp c08/ex00/ft.h "$tmp/includes"
+	${MAKE:-make} -s -C "$tmp" && echo "make            -> $(cd "$tmp" && ls libft.a)"
+	echo "2e make (ne doit rien refaire) -> $(${MAKE:-make} -C "$tmp" 2>&1 | grep -c 'cc\|ar ') commande(s)"
+	gcc $FLAGS -I c08/ex00 tests/main_c09_ex00.c -L "$tmp" -lft -o tests/c09_ex01.out && ./tests/c09_ex01.out
+	${MAKE:-make} -s -C "$tmp" fclean
+	echo "apres fclean    -> $(cd "$tmp" && ls libft.a srcs/*.o 2>/dev/null | wc -l) fichier(s) genere(s)"
+	rm -rf "$tmp"
+	echo
+fi
+
+t c09/ex02 ft_split.c main_c09_ex02.c
+
 if [[ -z "$FILTER" ]]; then
 	echo "===== norminette ====="
-	python -m norminette c02 c03 c04 c05 c06 c07 c08 | grep -v ": OK!"
+	python -m norminette c02 c03 c04 c05 c06 c07 c08 c09 | grep -v ": OK!"
 	echo "(seuls les fichiers en erreur sont listes)"
 fi
