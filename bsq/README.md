@@ -6,6 +6,7 @@ Ce dossier contient tout ce qu'il faut pour **faire BSQ toi-même** :
 |---|---|
 | `en.subject.pdf` | Le sujet officiel (v9.2) |
 | `README.md` | Ce guide, étape par étape |
+| [`EXPLICATION.md`](EXPLICATION.md) | Explication courte de tout le code et du Makefile, ligne par ligne |
 | `maps/valid/` | Cartes correctes + la sortie attendue (`.expected`) |
 | `maps/invalid/` | Cartes fausses : la sortie attendue est toujours `map error` |
 | `tools/run_tests.sh` | Lance ton `./bsq` sur toutes les cartes et compare |
